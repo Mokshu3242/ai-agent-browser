@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8" /><title>Booking desk</title></head>
+  <body>
+    <h1>Booking desk</h1>
+    <p id="said">Nothing yet</p>
+    <p><label>Day <input type="date" id="day" /></label></p>
+    <p><label>Guests <input type="range" id="guests" min="1" max="10" value="2" /></label></p>
+    <p><label><input type="checkbox" id="quiet" /> Quiet table</label></p>
+    <button onclick="if (confirm('Clear all bookings?')) said.textContent = 'CLEARED'">Clear bookings</button>
+    <button onclick="alert('The kitchen closes at 22:00'); said.textContent = 'ASKED'">When does the kitchen close?</button>
+    <iframe title="Menu" width="400" height="120" srcdoc="<p>Dish of the day: mushroom pie</p>"></iframe>
+    <div style="height: 1500px"></div>
+    <p>The table by the window is number 14.</p>
+  </body>
+</html>

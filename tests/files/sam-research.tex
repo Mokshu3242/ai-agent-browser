@@ -1,0 +1,61 @@
+\documentclass[letterpaper,11pt]{article}
+\usepackage[empty]{fullpage}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\resumeItem}[1]{\item\small{{#1 \vspace{-2pt}}}}
+\newcommand{\resumeSubheading}[4]{\vspace{-2pt}\item
+  \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+    \textbf{#1} & #2 \\ \textit{\small#3} & \textit{\small #4} \\
+  \end{tabular*}\vspace{-7pt}}
+\newcommand{\resumeProjectHeading}[2]{\item
+  \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+    \small#1 & #2 \\
+  \end{tabular*}\vspace{-7pt}}
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+\begin{document}
+\begin{center}
+  \textbf{\Huge Sam Carter} \\
+  \small 555-010-2233 $|$ \href{mailto:sam.carter@example.com}{sam.carter@example.com} $|$ \href{https://linkedin.com/in/samcarter}{linkedin.com/in/samcarter}
+\end{center}
+\section{Education}
+\resumeSubHeadingListStart
+  \resumeSubheading{Example State University}{Boston, MA}{BS in Computer Science}{Aug. 2021 -- May 2025}
+\resumeSubHeadingListEnd
+\section{Experience}
+\resumeSubHeadingListStart
+  \resumeSubheading{Software Engineering Intern}{June 2024 -- Aug. 2024}{Harbor Robotics}{Boston, MA}
+  \resumeItemListStart
+    \resumeItem{Helped build a C++ planner for a warehouse robot with a team of 4 engineers}
+    \resumeItem{Wrote 60 unit tests with GoogleTest and found two bugs in the arm controller}
+  \resumeItemListEnd
+  \resumeSubheading{Research Assistant}{Sept. 2023 -- May 2024}{Example State University}{Boston, MA}
+  \resumeItemListStart
+    \resumeItem{Ran 40 experiments on sparse attention for long documents with PyTorch on 2 GPUs}
+    \resumeItem{Co-wrote a workshop paper on reading long documents and presented it to about 50 people}
+    \resumeItem{Kept a lab notebook in R with bootstrap tests for each result}
+  \resumeItemListEnd
+\resumeSubHeadingListEnd
+\section{Projects}
+\resumeSubHeadingListStart
+  \resumeProjectHeading{\textbf{Paper Search} $|$ \emph{Python, PyTorch}}{Mar. 2025}
+  \resumeItemListStart
+    \resumeItem{Built a semantic search tool for 12,000 research papers with PyTorch embeddings, used by 6 labs}
+    \resumeItem{Compared four ranking methods on 150 questions, with recall up from 0.62 to 0.81}
+  \resumeItemListEnd
+  \resumeProjectHeading{\textbf{Bus Watch} $|$ \emph{Python, Airflow, PostgreSQL}}{Dec. 2024}
+  \resumeItemListStart
+    \resumeItem{Loaded 3 million bus arrivals into PostgreSQL with a daily Airflow job}
+    \resumeItem{Made a Tableau dashboard that shows which 12 routes are late more than 20\% of the time}
+  \resumeItemListEnd
+\resumeSubHeadingListEnd
+\section{Technical Skills}
+\begin{itemize}[leftmargin=0.15in, label={}]
+\small{\item{
+\textbf{Languages}{: Python, R, C++, SQL} \\
+\textbf{Frameworks}{: PyTorch, NumPy, pandas} \\
+\textbf{Tools}{: Git, Linux, Postgres, Tableau}
+}}
+\end{itemize}
+\end{document}

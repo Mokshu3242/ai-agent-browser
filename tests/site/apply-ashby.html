@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Machine Learning Engineer @ Northwind Labs</title>
+    <style>
+      body { font: 15px sans-serif; margin: 0 auto; max-width: 720px; padding: 24px; }
+      ._fieldEntry { border: 0; margin: 0 0 24px; padding: 0; }
+      ._heading { display: block; font-weight: 600; margin-bottom: 6px; }
+      ._required::after { color: #c00; content: " *"; }
+      ._input { box-sizing: border-box; padding: 8px; width: 100%; }
+      ._yesno { display: flex; gap: 8px; position: relative; }
+      ._yesno input, ._option input { height: 1px; opacity: 0; position: absolute; width: 1px; }
+      ._yesno ._active { background: #223; color: #fff; }
+      ._circle { border: 1px solid; border-radius: 50%; display: inline-block; height: 14px; width: 14px; }
+      ._circle._checked { background: #223; }
+      [role="listbox"] { background: #fff; border: 1px solid; left: 24px; position: absolute; width: 300px; }
+      [role="option"] { padding: 6px; }
+    </style>
+  </head>
+  <body>
+    <nav><a href="/apply-ashby.html">Overview</a> <a href="/apply-ashby.html">Application</a></nav>
+    <h1>Machine Learning Engineer</h1>
+    <main id="root"></main>
+    <script>
+      // Behaves like a form made with React: the answers live in the script, and a field
+      // that changes without telling the script goes back to what the script knows.
+      const EEO = ["Male", "Female", "Decline to self-identify"];
+      const FIELDS = [
+        { path: "_systemfield_name", title: "Name", required: true, type: "text" },
+        { path: "_systemfield_email", title: "Email", required: true, type: "email", placeholder: "hello@example.com..." },
+        { path: "_systemfield_resume", title: "Resume", required: true, type: "file" },
+        { path: "phone", title: "Phone Number", required: true, type: "tel", placeholder: "1-415-555-1234..." },
+        { path: "_systemfield_location", title: "Location", about: "Where are you currently based?", required: true, type: "place" },
+        { path: "authorized", title: "Are you legally authorized to work in the United States?", required: true, type: "yesno" },
+        { path: "sponsor", title: "Will you now or in the future require visa sponsorship?", about: "For example H-1B or OPT.", required: true, type: "yesno" },
+        { path: "linkedin", title: "LinkedIn Profile", type: "text" },
+        { path: "start", title: "When can you start?", type: "date" },
+        { path: "why", title: "Why do you want to work at Northwind Labs?", required: true, type: "long" },
+        { path: "years", title: "How many years of Python experience do you have?", required: true, type: "number" },
+        { path: "office", title: "Which office do you prefer?", required: true, type: "radio", options: ["San Francisco", "New York", "Remote (US)"] },
+        { path: "tools", title: "Which of these have you used?", type: "checks", options: ["PyTorch", "JAX", "TensorFlow"] },
+        { path: "source", title: "How did you hear about us?", type: "select", options: ["LinkedIn", "Friend or colleague", "Job board", "Other"] },
+        { path: "agree", title: "I agree to the privacy policy", required: true, type: "check" },
+        { path: "gender", title: "Gender", type: "radio", options: EEO },
+      ];
+      const PLACES = ["Austin, Texas, United States", "Austin, Minnesota, United States", "Boston, Massachusetts, United States", "San Francisco, California, United States"];
+      const answers = Object.fromEntries(FIELDS.map(({ path, type }) => [path, type === "checks" ? [] : type === "yesno" ? null : ""]));
+      const root = document.querySelector("#root");
+      const native = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+      const nativeLong = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value");
+      let errors = [];
+      let ids = 0;
+      let redraws = [];
+
+      const make = (tag, props = {}, ...children) => {
+        const node = document.createElement(tag);
+        for (const [name, value] of Object.entries(props)) if (name.startsWith("on")) node.addEventListener(name.slice(2), value);
+          else if (value !== undefined && value !== false) node.setAttribute(name, value === true ? "" : value);
+        node.append(...children);
+        return node;
+      };
+      const update = () => redraws.forEach((redraw) => redraw());
+
+      /** A field that belongs to the script, the way React does it. */
+      function controlled(node, get, set) {
+        const real = node.tagName === "TEXTAREA" ? nativeLong : native;
+        let known = "";
+        Object.defineProperty(node, "value", { configurable: true, get: () => real.get.call(node), set: (value) => { known = String(value); real.set.call(node, value); } });
+        node.addEventListener("input", () => {
+          const now = real.get.call(node);
+          if (now === known) return;
+          known = now;
+          set(now);
+          update();
+        });
+        redraws.push(() => { if (real.get.call(node) !== get()) node.value = get(); });
+        node.value = get();
+        return node;
+      }
+
+      const upload = (id, onFile) => {
+        const input = make("input", { type: "file", id, tabindex: "-1", style: "display: none", onchange: () => input.files[0] && onFile(input.files[0]) });
+        return [input, make("button", { type: "button", onclick: () => input.click() }, "Upload File")];
+      };
+      function takeFile(file) {
+        answers._systemfield_resume = file.name;
+        draw();
+        // It reads the file, then draws every field anew, with what it found.
+        setTimeout(() => {
+          answers._systemfield_name ||= "SAM CARTER";
+          answers._systemfield_email ||= "sam@example.com";
+          answers.phone ||= "555-0100";
+          draw();
+        }, 500);
+      }
+
+      function field(item) {
+        const { path, title, about, required, type, options, placeholder = "Type here..." } = item;
+        const id = path.startsWith("_system") ? `${path}${ids ? `-${ids}` : ""}` : `f${ids}-${path}`;
+        const set = (value) => (answers[path] = value);
+        const heading = make("label", { class: `_heading ashby-application-form-question-title${required ? " _required" : ""}`, for: id }, title);
+        const box = make(type === "radio" || type === "checks" ? "fieldset" : "div", { class: "_fieldEntry ashby-application-form-field-entry", "data-field-path": path }, heading);
+        if (about) box.append(make("div", { class: "ashby-application-form-question-description" }, make("p", {}, about)));
+        const text = { id, name: path, class: "_input", placeholder, required };
+
+        if (type === "long") box.append(controlled(make("textarea", text), () => answers[path], set));
+        else if (type === "file") {
+          box.append(answers[path] ? make("div", { class: "_file" }, make("span", {}, answers[path]), make("button", { type: "button", "aria-label": "Remove file", onclick: () => { answers[path] = ""; draw(); } }, "x"), ...upload(id, takeFile).slice(0, 1)) : make("div", { role: "presentation" }, ...upload(id, takeFile), make("p", {}, "or drag and drop here")));
+        } else if (type === "yesno") {
+          const hidden = make("input", { type: "checkbox", name: path, tabindex: "-1" });
+          const buttons = ["Yes", "No"].map((word) => make("button", { type: "button", class: "_option", onclick: () => { answers[path] = word === "Yes"; update(); } }, word));
+          const show = () => {
+            hidden.checked = answers[path] === true;
+            buttons.forEach((button, index) => button.classList.toggle("_active", answers[path] === (index === 0)));
+          };
+          redraws.push(show);
+          show();
+          box.append(make("div", { class: "_yesno" }, ...buttons, hidden));
+        } else if (type === "radio" || type === "checks") {
+          options.forEach((option, index) => {
+            const isOn = () => (type === "radio" ? answers[path] === option : answers[path].includes(option));
+            const circle = make("span", { class: "_circle" });
+            const input = make("input", { type: type === "radio" ? "radio" : "checkbox", id: `${id}-${index}`, name: type === "radio" ? id : option });
+            input.addEventListener("click", () => {
+              answers[path] = type === "radio" ? option : input.checked ? [...answers[path], option] : answers[path].filter((other) => other !== option);
+              update();
+            });
+            const show = () => { input.checked = isOn(); circle.classList.toggle("_checked", isOn()); };
+            redraws.push(show);
+            show();
+            box.append(make("div", { class: "_option" }, make("span", {}, input, circle), make("label", { for: `${id}-${index}` }, option)));
+          });
+        } else if (type === "check") {
+          heading.remove();
+          const input = make("input", { type: "checkbox", id, name: path, required, onchange: () => set(input.checked) });
+          input.checked = Boolean(answers[path]);
+          box.append(input, heading);
+        } else if (type === "place" || type === "select") box.append(list(item, id));
+        else if (type === "date") {
+          // The calendar only keeps a date that it understands.
+          let typed = answers[path];
+          const input = controlled(make("input", { ...text, type: "text", placeholder: "Pick date..." }), () => typed, (value) => {
+            typed = value;
+            if (/^\d\d\/\d\d\/\d{4}$/.test(value)) set(value);
+          });
+          input.addEventListener("blur", () => { typed = answers[path]; update(); });
+          box.append(make("div", { class: "react-datepicker-wrapper" }, make("div", { class: "react-datepicker__input-container" }, input)));
+        } else box.append(controlled(make("input", { ...text, type }), () => answers[path], set));
+        return box;
+      }
+
+      /** A box to type in, with a list that is drawn at the end of the page. */
+      function list({ path, type, options }, id) {
+        let typed = answers[path];
+        let timer;
+        let popup = null;
+        const close = () => { popup?.remove(); popup = null; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-controls"); };
+        const open = (names) => {
+          close();
+          const entries = names.map((name) => make("div", { role: "option", onclick: () => { answers[path] = typed = name; close(); update(); } }, name));
+          popup = make("div", { role: "listbox", id: `${id}-list`, onmousedown: (event) => event.preventDefault() }, ...(entries.length > 0 ? entries : [make("div", {}, "No results")]));
+          popup.style.top = `${input.getBoundingClientRect().bottom + scrollY}px`;
+          document.body.append(popup);
+          input.setAttribute("aria-expanded", "true");
+          input.setAttribute("aria-controls", popup.id);
+        };
+        const look = () => {
+          clearTimeout(timer);
+          if (type === "select") return open(options.filter((name) => name.toLowerCase().includes(typed.toLowerCase()) || typed === answers[path]));
+          if (typed) timer = setTimeout(() => open(PLACES.filter((name) => name.toLowerCase().startsWith(typed.toLowerCase()))), 450);
+        };
+        const input = controlled(make("input", { id, class: "_input", type: "text", role: "combobox", "aria-autocomplete": "list", "aria-haspopup": "listbox", "aria-expanded": "false", autocomplete: "off", placeholder: "Start typing..." }), () => typed, (value) => { typed = value; look(); });
+        input.addEventListener("focus", () => type === "select" && look());
+        // Words that aren't in the list don't stay.
+        input.addEventListener("blur", () => { clearTimeout(timer); close(); typed = answers[path]; update(); });
+        return make("div", { class: "_combobox" }, input, make("button", { type: "button", tabindex: "-1", "aria-label": "Toggle menu" }, "v"));
+      }
+
+      function send() {
+        const isEmpty = ({ path }) => answers[path] === "" || answers[path] === null || answers[path] === false && path === "agree" || answers[path].length === 0;
+        errors = FIELDS.filter((item) => item.required && isEmpty(item)).map(({ title }) => `Missing entry for required field: ${title}`);
+        if (errors.length > 0) return draw();
+        window.sent = { ...answers };
+        root.replaceChildren(make("div", { class: "ashby-application-form-success-container" }, make("h2", {}, "Success"), make("p", {}, "Your application was successfully submitted. We'll contact you if there are next steps.")));
+      }
+
+      function draw() {
+        ids += 1;
+        redraws = [];
+        root.replaceChildren(
+          make("div", { class: "ashby-application-form-autofill-input-root" }, ...upload(`auto${ids}`, takeFile).slice(0, 1), make("p", { class: "_title" }, "Autofill from resume"), make("p", {}, "Upload your resume here to autofill key application fields."), make("button", { type: "button" }, "Upload file")),
+          make("div", { class: "ashby-application-form-container" },
+            ...(errors.length > 0 ? [make("div", { class: "_errors", role: "alert" }, make("p", {}, "Your form needs corrections"), make("ul", {}, ...errors.map((line) => make("li", {}, line))))] : []),
+            ...FIELDS.map(field),
+            make("button", { type: "button", class: "ashby-application-form-submit-button", onclick: send }, "Submit Application")),
+        );
+      }
+      window.answers = answers;
+      draw();
+    </script>
+  </body>
+</html>

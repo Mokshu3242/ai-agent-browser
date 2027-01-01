@@ -1,0 +1,30 @@
+name: Something is broken
+description: Tell us what went wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please leave out keys, résumés and private pages. Security problems go to "Report a vulnerability" instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what did you get?
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Your system
+      placeholder: Windows 11, 16 GB memory, RTX 4060
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model
+      description: Only if the AI was involved
+  - type: textarea
+    id: log
+    attributes:
+      label: Messages or a picture

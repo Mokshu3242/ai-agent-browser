@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Northwind Labs - Software Engineer, New Grad</title>
+    <style>
+      body { font: 15px sans-serif; margin: 0 auto; max-width: 760px; padding: 24px; }
+      ul { list-style: none; padding: 0; }
+      .application-question { margin-bottom: 18px; }
+      .application-label { font-weight: 600; }
+      .application-field { position: relative; }
+      .invisible-resume-upload { height: 34px; left: 0; opacity: 0; position: absolute; top: 0; width: 160px; }
+      .resume-upload-working, .resume-upload-success, .dropdown-container, .dropdown-no-results, .dropdown-loading-results { display: none; }
+      .dropdown-container.open, .dropdown-container .on { display: block; }
+      .hidden { display: none; }
+      .trap { height: 0; opacity: 0; position: absolute; width: 0; }
+    </style>
+  </head>
+  <body>
+    <a class="main-header-logo" href="/">Northwind Labs</a>
+    <h2>Software Engineer, New Grad</h2>
+    <form id="application-form" method="post" enctype="multipart/form-data">
+      <input type="hidden" name="timezone" value="America/New_York" />
+      <div class="section application-form">
+        <h4>Submit your application</h4>
+        <ul>
+          <li class="application-question resume">
+            <label>
+              <div class="application-label">Resume/CV <span class="required">✱</span></div>
+              <div class="application-field">
+                <a href="#" class="postings-btn visible-resume-upload"><span class="filename"></span><span class="default-label">ATTACH RESUME/CV</span></a>
+                <input id="resume-upload-input" class="application-file-input invisible-resume-upload" type="file" name="resume" tabindex="-1" required />
+                <input type="hidden" name="resumeStorageId" />
+                <span class="resume-upload-working">Analyzing resume...</span><span class="resume-upload-success">Success!</span>
+              </div>
+            </label>
+          </li>
+          <li class="application-question"><label><div class="application-label">Full name<span class="required">✱</span></div><div class="application-field"><input type="text" name="name" required data-qa="name-input" /></div></label></li>
+          <li class="application-question"><label><div class="application-label">Email<span class="required">✱</span></div><div class="application-field"><input type="email" name="email" required /></div></label></li>
+          <li class="application-question"><label><div class="application-label">Phone <span class="required">✱</span></div><div class="application-field"><input type="text" name="phone" required /></div></label></li>
+          <li class="application-question">
+            <label>
+              <div class="application-label">Current location</div>
+              <div class="application-field">
+                <input class="location-input" id="location-input" type="text" name="location" autocomplete="off" />
+                <input type="hidden" id="selected-location" name="selectedLocation" />
+                <div class="dropdown-container"><div class="dropdown-results"></div><div class="dropdown-no-results">No location found. Try entering a different location</div><div class="dropdown-loading-results">Loading</div></div>
+              </div>
+            </label>
+          </li>
+          <li class="application-question"><label><div class="application-label">Current company </div><div class="application-field"><input type="text" name="org" /></div></label></li>
+        </ul>
+      </div>
+      <div class="section application-form">
+        <h4>Links</h4>
+        <ul>
+          <li class="application-question"><label><div class="application-label">LinkedIn URL<span class="required">✱</span></div><div class="application-field"><input type="text" name="urls[LinkedIn]" required /></div></label></li>
+          <li class="application-question"><label><div class="application-label">GitHub URL</div><div class="application-field"><input type="text" name="urls[GitHub]" /></div></label></li>
+        </ul>
+      </div>
+      <div class="section application-form">
+        <input type="hidden" name="cards[a1][baseTemplate]" value="{}" />
+        <h4 data-qa="card-name">Work authorization</h4>
+        <ul>
+          <li class="application-question custom-question">
+            <div class="application-label full-width multiple-choice"><div class="text">Are you legally authorized to work in the United States?<span class="required">✱</span></div></div>
+            <div class="application-field full-width required-field"><ul data-qa="multiple-choice">
+              <li><label><input type="radio" name="cards[a1][field0]" value="Yes" required /><span class="application-answer-alternative">Yes</span></label></li>
+              <li><label><input type="radio" name="cards[a1][field0]" value="No" required /><span class="application-answer-alternative">No</span></label></li>
+            </ul></div>
+          </li>
+          <li class="application-question custom-question">
+            <div class="application-label full-width multiple-choice"><div class="text">Will you need visa sponsorship, now or later?<span class="required">✱</span></div></div>
+            <div class="application-field full-width required-field"><ul data-qa="multiple-choice">
+              <li><label><input type="radio" name="cards[a1][field1]" value="Yes" required /><span class="application-answer-alternative">Yes</span></label></li>
+              <li><label><input type="radio" name="cards[a1][field1]" value="No" required /><span class="application-answer-alternative">No</span></label></li>
+            </ul></div>
+          </li>
+        </ul>
+      </div>
+      <div class="section application-form">
+        <input type="hidden" name="cards[b2][baseTemplate]" value="{}" />
+        <h4 data-qa="card-name">A few more questions</h4>
+        <p>Short answers are fine.</p>
+        <ul>
+          <li class="application-question custom-question">
+            <div class="application-label full-width multiple-select"><div class="text">Which languages do you use every week?<span class="required">✱</span></div></div>
+            <div class="application-field full-width required-field"><ul data-qa="checkboxes">
+              <li><label><input type="checkbox" name="cards[b2][field0]" value="Python" /><span class="application-answer-alternative">Python</span></label></li>
+              <li><label><input type="checkbox" name="cards[b2][field0]" value="C++, C or Rust" /><span class="application-answer-alternative">C++, C or Rust</span></label></li>
+              <li><label><input type="checkbox" name="cards[b2][field0]" value="TypeScript" /><span class="application-answer-alternative">TypeScript</span></label></li>
+            </ul></div>
+          </li>
+          <li class="application-question custom-question">
+            <div class="application-label full-width dropdown"><div class="text">What is your highest level of education?<span class="required">✱</span></div></div>
+            <div class="application-field full-width required-field"><div class="application-dropdown"><select name="cards[b2][field1]" required><option value="">Select...</option><option value="High school">High school</option><option value="Bachelor's degree">Bachelor's degree</option><option value="Master's degree">Master's degree</option><option value="PhD">PhD</option></select></div></div>
+          </li>
+          <li class="application-question custom-question">
+            <div class="application-label full-width textarea"><div class="text">What is the project you are most proud of?<span class="required">✱</span></div></div>
+            <div class="application-field full-width required-field"><textarea class="card-field-input" name="cards[b2][field2]" placeholder="Type your response" required></textarea></div>
+          </li>
+          <li class="application-question custom-question">
+            <div class="application-label full-width text"><div class="text">When do you graduate?</div></div>
+            <div class="application-field full-width"><input class="card-field-input" type="text" name="cards[b2][field3]" placeholder="Type your response" /></div>
+          </li>
+        </ul>
+      </div>
+      <div class="section application-form">
+        <h4>Additional information</h4>
+        <div class="application-additional"><textarea name="comments" id="additional-information" placeholder="Add a cover letter or anything else you want to share."></textarea></div>
+      </div>
+      <div class="section application-form" id="eeo">
+        <h4>U.S. Equal Employment Opportunity information</h4>
+        <p>Our company values diversity. Completing this is voluntary and will not affect your application.</p>
+        <ul>
+          <li class="application-question"><label><div class="application-label">Gender</div><div class="application-field"><div class="application-dropdown"><select name="eeo[gender]"><option value="">Select ...</option><option>Male</option><option>Female</option><option>Decline to self-identify</option></select></div></div></label></li>
+          <li class="application-question"><label><div class="application-label">Veteran status</div><div class="application-field"><div class="application-dropdown"><select name="eeo[veteran]"><option value="">Select ...</option><option>I am a veteran</option><option>I am not a veteran</option><option>Decline to self-identify</option></select></div></div></label></li>
+        </ul>
+      </div>
+      <div class="section application-form">
+        <label class="application-question"><input type="checkbox" name="consent[marketing]" value="1" /> <span>Northwind Labs may contact me about future job opportunities.</span></label>
+      </div>
+      <div class="trap" aria-hidden="true"><label>Leave this empty <input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label></div>
+      <button id="btn-submit" type="button" class="postings-btn template-btn-submit">Submit application</button>
+      <button type="submit" id="hcaptchaSubmitBtn" class="hidden">Submit application</button>
+    </form>
+    <script>
+      const form = document.querySelector("#application-form");
+      const field = (name) => form.elements[name];
+      const PLACES = ["Austin, TX, USA", "Austin, MN, USA", "Boston, MA, USA", "San Francisco, CA, USA"];
+
+      // The page reads the file and fills in what is still empty.
+      const file = document.querySelector("#resume-upload-input");
+      file.addEventListener("change", () => {
+        document.querySelector(".filename").textContent = file.files[0]?.name ?? "";
+        document.querySelector(".default-label").classList.toggle("hidden", file.files.length > 0);
+        const working = document.querySelector(".resume-upload-working");
+        working.style.display = "inline";
+        setTimeout(() => {
+          working.style.display = "none";
+          document.querySelector(".resume-upload-success").style.display = "inline";
+          field("name").value ||= "Sam Carter Resume";
+          field("email").value ||= "sam@example.com";
+        }, 400);
+      });
+
+      // Only a place from the list counts. Other words are gone after leaving the field.
+      const place = document.querySelector("#location-input");
+      const chosen = document.querySelector("#selected-location");
+      const menu = document.querySelector(".dropdown-container");
+      const [results, none, loading] = menu.children;
+      let timer;
+      place.addEventListener("input", () => {
+        chosen.value = "";
+        clearTimeout(timer);
+        menu.classList.toggle("open", place.value !== "");
+        results.replaceChildren();
+        none.classList.remove("on");
+        loading.classList.add("on");
+        timer = setTimeout(() => {
+          loading.classList.remove("on");
+          const found = PLACES.filter((name) => name.toLowerCase().includes(place.value.toLowerCase()));
+          none.classList.toggle("on", found.length === 0);
+          results.replaceChildren(...found.map((name, index) => {
+            const item = document.createElement("div");
+            item.className = "dropdown-location";
+            item.id = `location-${index}`;
+            item.textContent = name;
+            item.addEventListener("mousedown", (event) => {
+              event.preventDefault();
+              place.value = name;
+              chosen.value = JSON.stringify({ name });
+              menu.classList.remove("open");
+            });
+            return item;
+          }));
+        }, 500);
+      });
+      place.addEventListener("blur", () => {
+        menu.classList.remove("open");
+        if (!chosen.value) place.value = "";
+      });
+
+      const answers = () => {
+        const found = {};
+        for (const [name, value] of new FormData(form)) if (!name.includes("baseTemplate")) (found[name] ??= []).push(value instanceof File ? value.name : value);
+        return Object.fromEntries(Object.entries(found).map(([name, values]) => [name, values.join("; ")]));
+      };
+      window.readAnswers = answers;
+      document.querySelector("#btn-submit").addEventListener("click", () => {
+        if (!form.reportValidity()) return;
+        window.sent = answers();
+        document.body.innerHTML = '<div class="section" data-qa="msg-submit-success"><h3>Application submitted!</h3><p>Thank you for your interest in Northwind Labs.</p></div>';
+      });
+      form.addEventListener("submit", (event) => event.preventDefault());
+    </script>
+  </body>
+</html>

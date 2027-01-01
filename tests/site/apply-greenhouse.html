@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Software Engineer, AI Platform</title>
+    <style>
+      body { font: 15px sans-serif; margin: 0 auto; max-width: 760px; padding: 24px; }
+      iframe { border: 0; height: 2600px; width: 100%; }
+      fieldset { border: 0; margin: 0; padding: 0; }
+      .field-wrapper, .file-upload, fieldset.checkbox { margin-bottom: 18px; }
+      .label { display: block; font-weight: 600; }
+      .input { box-sizing: border-box; padding: 8px; width: 100%; }
+      .visually-hidden { clip: rect(0 0 0 0); height: 1px; margin: -1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
+      .select-shell { position: relative; }
+      .select__control { border: 1px solid #888; display: flex; min-height: 36px; }
+      .select__value-container { display: grid; flex: 1; padding: 2px 8px; }
+      .select__input-container { grid-area: 1 / 1 / 2 / 3; }
+      .select__single-value, .select__placeholder { grid-area: 1 / 1 / 2 / 3; pointer-events: none; }
+      .select__input { background: none; border: 0; outline: 0; width: 100%; }
+      .select__menu { background: #fff; border: 1px solid; max-height: 200px; overflow: auto; position: absolute; width: 100%; z-index: 2; }
+      .select__option { padding: 6px; }
+      .requiredInput { bottom: 0; left: 0; opacity: 0; pointer-events: none; position: absolute; right: 0; width: 100%; z-index: -1; }
+      .a11yText { clip: rect(0 0 0 0); height: 1px; overflow: hidden; position: absolute; width: 1px; }
+      .helper-text--error { color: #b00; }
+    </style>
+  </head>
+  <body>
+    <script>
+      const make = (tag, props = {}, ...children) => {
+        const node = document.createElement(tag);
+        for (const [name, value] of Object.entries(props)) if (name.startsWith("on")) node.addEventListener(name.slice(2), value);
+          else if (value !== undefined && value !== false) node.setAttribute(name, value === true ? "" : value);
+        node.append(...children.filter((child) => child !== null));
+        return node;
+      };
+
+      /** The page of the company. The form is in a frame from another site. */
+      function company() {
+        const other = location.hostname === "localhost" ? "127.0.0.1" : "localhost";
+        document.body.append(
+          make("header", {}, make("nav", {}, make("a", { href: "/" }, "Northwind Labs"))),
+          make("h1", {}, "Software Engineer, AI Platform"),
+          make("p", {}, "Join the team that builds the tools everyone else uses."),
+          make("div", { id: "grnhse_app" }, make("iframe", { id: "grnhse_iframe", title: "Greenhouse Job Board", src: `//${other}:${location.port}/apply-greenhouse.html?embed=1` })),
+          make("footer", {}, make("form", {}, make("label", {}, "Get our newsletter ", make("input", { type: "email", placeholder: "Email" })), make("button", {}, "Sign up"))),
+        );
+      }
+
+      const YES_NO = ["Yes", "No"];
+      const DECLINE = "I don't wish to answer";
+      const SCHOOLS = ["Other School", "Harvard University", "Texas State University", "University of Texas - Arlington", "University of Texas - Austin", "University of Texas - Dallas"];
+      const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      const answers = {};
+      const required = {};
+      const errorOf = {};
+      const setAnswer = (id, value) => {
+        answers[id] = value;
+        if (errorOf[id] && value.length > 0) showError(id, "");
+      };
+      function showError(id, words) {
+        errorOf[id]?.node?.remove();
+        const input = document.getElementById(id);
+        input?.setAttribute("aria-invalid", String(words !== ""));
+        const node = words ? make("p", { id: `${id}-error`, class: "helper-text helper-text--error", "aria-live": "polite" }, words) : null;
+        if (node) (input ?? document.getElementById(`upload-label-${id}`)).closest(".field-wrapper, .file-upload, fieldset").append(node);
+        errorOf[id] = { node };
+      }
+
+      const star = (isNeeded) => (isNeeded ? make("span", { "aria-hidden": "true", class: "required" }, "*") : null);
+      function textField(id, label, { needed = false, type = "text", long = false, about = "" } = {}) {
+        required[id] = needed;
+        answers[id] = "";
+        const input = make(long ? "textarea" : "input", { id, class: "input", "aria-label": label, "aria-describedby": `${id}-description ${id}-error`, "aria-invalid": "false", "aria-required": String(needed), type: long ? undefined : type, maxlength: long ? undefined : "255" });
+        input.addEventListener("input", () => setAnswer(id, input.value));
+        return make("div", { class: "field-wrapper" }, make("div", { class: "text-input-wrapper" }, make("div", { class: "input-wrapper" }, make("label", { id: `${id}-label`, for: id, class: "label" }, label, star(needed)), about ? make("div", { id: `${id}-description`, class: "description" }, make("p", {}, about)) : null, input)));
+      }
+
+      /** Works like react-select: the list is only there while it is open, and leaving the field closes it. */
+      function selectField(id, label, options, { needed = false, many = false, load = null, onPick = () => {}, shown = (name) => name, about = "" } = {}) {
+        required[id] = needed;
+        answers[id] = many ? [] : "";
+        let isFocused = false;
+        let openNext = false;
+        let menu = null;
+        let timer;
+        const input = make("input", { class: "select__input", autocapitalize: "none", autocomplete: "off", autocorrect: "off", id, spellcheck: "false", tabindex: "0", type: "text", "aria-autocomplete": "list", "aria-expanded": "false", "aria-haspopup": "true", "aria-invalid": "false", "aria-labelledby": `${id}-label`, "aria-required": String(needed), role: "combobox" });
+        const holder = make("div", { class: "select__input-container", "data-value": "" }, input);
+        const values = make("div", { class: `select__value-container${many ? " select__value-container--is-multi" : ""}` });
+        const live = make("span", { "aria-live": "polite", class: "a11yText" });
+        const guard = make("input", { class: "requiredInput", tabindex: "-1", "aria-hidden": "true", required: needed });
+        const showValue = () => {
+          const value = answers[id];
+          for (const item of [...values.children]) if (item !== holder) item.remove();
+          if (many && value.length > 0) holder.before(...value.map((name) => make("div", { class: "select__multi-value" }, make("div", { class: "select__multi-value__label" }, name), make("div", { role: "button", class: "select__multi-value__remove", "aria-label": `Remove ${name}`, onclick: () => { setAnswer(id, answers[id].filter((other) => other !== name)); showValue(); } }, "x"))));
+          else if (input.value === "") holder.before(value.length > 0 ? make("div", { class: "select__single-value" }, shown(value)) : make("div", { class: "select__placeholder", id: `react-select-${id}-placeholder` }, "Select..."));
+          guard.value = String(value);
+        };
+        const close = () => {
+          clearTimeout(timer);
+          menu?.remove();
+          menu = null;
+          input.value = "";
+          input.setAttribute("aria-expanded", "false");
+          input.removeAttribute("aria-controls");
+          showValue();
+        };
+        const take = (name) => {
+          setAnswer(id, many ? [...answers[id], name] : name);
+          live.textContent = `option ${name}, selected.`;
+          close();
+          onPick(name);
+        };
+        const fillMenu = (names, words = "No options") => {
+          if (!menu) return;
+          menu.firstChild.replaceChildren(...(names.length === 0 ? [make("div", { class: "select__menu-notice" }, words)] : names.map((name, index) => {
+            const isOn = !many && answers[id] === name;
+            return make("div", { class: `select__option${isOn ? " select__option--is-selected" : ""}`, id: `react-select-${id}-option-${index}`, role: "option", "aria-selected": String(isOn), "aria-disabled": "false", tabindex: "-1", onclick: () => take(name) }, name);
+          })));
+        };
+        const open = () => {
+          if (!menu) {
+            menu = make("div", { class: "select__menu", onmousedown: (event) => { event.preventDefault(); event.stopPropagation(); input.focus(); } }, make("div", { class: "select__menu-list", role: "listbox", "aria-multiselectable": String(many), id: `react-select-${id}-listbox` }));
+            shell.append(menu);
+            input.setAttribute("aria-expanded", "true");
+            input.setAttribute("aria-controls", `react-select-${id}-listbox`);
+          }
+          const fits = (name) => name.toLowerCase().includes(input.value.toLowerCase()) && !(many && answers[id].includes(name));
+          clearTimeout(timer);
+          if (!load) return fillMenu(options.filter(fits));
+          fillMenu([], "Loading...");
+          timer = setTimeout(() => fillMenu(load(input.value)), 500);
+        };
+        input.addEventListener("focus", () => {
+          isFocused = true;
+          if (openNext) open();
+          openNext = false;
+        });
+        input.addEventListener("blur", () => { isFocused = false; close(); });
+        input.addEventListener("input", () => { showValue(); open(); });
+        const onDown = (event) => {
+          if (event.button !== 0) return;
+          if (!isFocused) {
+            openNext = true;
+            input.focus();
+          } else if (!menu) open();
+          else if (event.target !== input) close();
+          if (event.target !== input) event.preventDefault();
+        };
+        const control = make("div", { class: "select__control", onmousedown: onDown }, values, make("div", { class: "select__indicators" }, make("button", { type: "button", class: "icon-button", "aria-label": "Toggle flyout", tabindex: "-1" }, "v")));
+        const shell = make("div", { class: "select-shell" }, make("span", { id: `react-select-${id}-live-region`, class: "a11yText" }), live, control, guard);
+        values.append(holder);
+        showValue();
+        return make("div", { class: "field-wrapper" }, make("div", { class: "select" }, make("div", { class: "select__container" }, make("label", { id: `${id}-label`, for: id, class: "label select__label" }, label, star(needed)), about ? make("div", { id: `${id}-description`, class: "description" }, about) : null, shell)));
+      }
+
+      function fileField(id, label, needed) {
+        required[id] = needed;
+        answers[id] = "";
+        const box = make("div", { class: "file-upload", role: "group", "aria-labelledby": `upload-label-${id}` });
+        const draw = () => {
+          const input = make("input", { id, class: "visually-hidden", type: "file", accept: ".pdf,.doc,.docx,.txt,.rtf" });
+          input.addEventListener("change", () => {
+            if (!input.files[0]) return;
+            setAnswer(id, input.files[0].name);
+            draw();
+          });
+          const title = make("div", { id: `upload-label-${id}`, class: "label upload-label" }, label, star(needed));
+          if (answers[id]) return box.replaceChildren(title, make("div", { class: "file-upload__filename" }, make("p", {}, answers[id]), make("button", { type: "button", "aria-label": "Remove file", onclick: () => { answers[id] = ""; draw(); } }, "x")));
+          box.replaceChildren(title, make("div", { class: "file-upload__wrapper" }, make("div", { class: "button-container" }, make("div", { class: "secondary-button" }, make("button", { type: "button", class: "btn", onclick: () => input.click() }, "Attach"), make("label", { class: "visually-hidden", for: id }, "Attach"), input), make("button", { type: "button", class: "btn" }, "Dropbox"), make("button", { type: "button", class: "btn" }, "Google Drive"), make("button", { type: "button", class: "btn" }, "Enter manually")), make("p", { class: "file-upload__filetypes" }, "Accepted file types: pdf, doc, docx, txt, rtf")));
+        };
+        draw();
+        return box;
+      }
+
+      function checksField(id, label, options, needed) {
+        required[id] = needed;
+        answers[id] = [];
+        return make("fieldset", { class: "checkbox", id: `${id}[]`, "aria-required": String(needed) }, make("legend", { class: "label" }, label, star(needed)), ...options.map((name, index) => {
+          const input = make("input", { type: "checkbox", id: index === 0 ? id : `${id}_${index}`, name: `${id}[]`, value: String(4000 + index), onchange: () => setAnswer(id, input.checked ? [...answers[id], name] : answers[id].filter((other) => other !== name)) });
+          return make("div", { class: "checkbox__wrapper" }, make("div", { class: "checkbox__input" }, input), make("label", { for: input.id }, name));
+        }));
+      }
+
+      /** The form itself, on the page of Greenhouse or in the frame. */
+      function application() {
+        let race = null;
+        const ethnicity = selectField("hispanic_ethnicity", "Are you Hispanic/Latino?", [...YES_NO, "Decline To Self Identify"], {
+          onPick: (name) => {
+            race?.remove();
+            race = name === "No" ? selectField("race", "Please identify your race", ["Asian", "White", "Two or More Races", "Decline To Self Identify"]) : null;
+            if (race) ethnicity.after(race);
+          },
+        });
+        const education = make("div", { class: "education--container" },
+          make("div", { class: "education--form" },
+            selectField("school--0", "School", [], { needed: true, load: (typed) => SCHOOLS.filter((name) => name.toLowerCase().includes(typed.toLowerCase())).slice(0, typed ? 100 : 3) }),
+            selectField("degree--0", "Degree", ["High School", "Associate's Degree", "Bachelor's Degree", "Master's Degree", "Doctor of Philosophy (Ph.D.)", "Other"], { needed: true }),
+            selectField("discipline--0", "Discipline", ["Computer Science", "Computer and Information Science", "Mathematics", "Other"]),
+            selectField("end-month--0", "End date month", MONTHS),
+            textField("end-year--0", "End date year", { type: "number" })),
+          make("button", { type: "button", class: "add-another-button" }, "Add another"));
+        const form = make("form", { id: "application-form", class: "application--form", novalidate: true },
+          make("p", {}, "* indicates a required field"),
+          textField("first_name", "First Name", { needed: true }),
+          textField("last_name", "Last Name", { needed: true }),
+          textField("preferred_name", "Preferred First Name"),
+          textField("email", "Email", { needed: true }),
+          make("fieldset", { class: "phone-input" }, make("legend", { class: "visually-hidden" }, "Phone"),
+            selectField("country", "Country", ["Afghanistan +93", "Canada +1", "India +91", "United Kingdom +44", "United States +1", "Uruguay +598"], { needed: true, shown: (name) => /\+\d+/.exec(name)[0] }),
+            textField("phone", "Phone", { needed: true, type: "tel" })),
+          selectField("candidate-location", "Location (City)", [], { needed: true, load: (typed) => (typed ? ["Austin, Texas, United States", "Austin, Minnesota, United States", "Boston, Massachusetts, United States"].filter((name) => name.toLowerCase().startsWith(typed.toLowerCase())) : []) }),
+          fileField("resume", "Resume/CV", true),
+          fileField("cover_letter", "Cover Letter", false),
+          make("h2", {}, "Education"),
+          education,
+          textField("question_1", "LinkedIn Profile"),
+          textField("question_2", "Why Northwind Labs?", { needed: true, long: true, about: "We value your own words. Two or three sentences are enough." }),
+          selectField("question_3", "Are you legally authorized to work in the United States?", YES_NO, { needed: true }),
+          selectField("question_4", "Will you now or in the future require sponsorship for employment visa status (e.g. H-1B)?", YES_NO, { needed: true }),
+          checksField("question_5", "Which areas interest you?", ["Training", "Inference", "Developer tools"], true),
+          selectField("question_6", "Which clouds have you used?", ["AWS", "Google Cloud", "Azure", "None, or my own servers"], { many: true }),
+          selectField("question_7", "By selecting \"I agree\", you confirm that your answers are true.", ["I agree"], { needed: true }),
+          make("div", { class: "eeoc__container" }, make("h2", {}, "Voluntary Self-Identification"), make("p", {}, "For government reporting purposes, we ask candidates to respond to the below survey."),
+            selectField("gender", "Gender", ["Male", "Female", "Decline To Self Identify"]),
+            ethnicity,
+            selectField("veteran_status", "Veteran Status", ["I am not a protected veteran", "I identify as one or more of the classifications of a protected veteran", DECLINE]),
+            selectField("disability_status", "Disability Status", ["Yes, I have a disability, or have had one in the past", "No, I do not have a disability and have not had one in the past", "I do not want to answer"])),
+          make("textarea", { id: "g-recaptcha-response", name: "g-recaptcha-response", style: "display: none" }),
+          make("div", { class: "application--submit" }, make("button", { type: "submit", class: "btn" }, "Submit application")));
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const empty = Object.keys(required).filter((id) => required[id] && answers[id].length === 0);
+          Object.keys(required).forEach((id) => { if (errorOf[id]) showError(id, ""); });
+          if (empty.length > 0) return empty.forEach((id) => showError(id, "This field is required."));
+          window.sent = { ...answers };
+          document.body.replaceChildren(make("div", { class: "confirmation" }, make("h1", {}, "Thank you for applying."), make("p", {}, "Your application has been received. If there is a fit, we will be in touch.")));
+        });
+        document.body.append(make("main", { class: "main" }, make("div", { class: "job__title" }, make("h1", {}, "Software Engineer, AI Platform"), make("button", { type: "button", class: "btn" }, "Apply")), make("div", { class: "application--container" }, make("h2", {}, "Apply for this job"), form)));
+        window.answers = answers;
+      }
+
+      if (new URLSearchParams(location.search).has("embed")) application();
+      else company();
+    </script>
+  </body>
+</html>

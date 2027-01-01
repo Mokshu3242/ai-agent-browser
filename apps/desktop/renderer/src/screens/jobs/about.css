@@ -1,0 +1,38 @@
+/* The "About you" part of the Jobs screen. */
+.about { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; }
+.about > .box { scroll-margin-top: 16px; }
+.about .row:first-child { border-top: 0; }
+.about .row .f { overflow-wrap: anywhere; }
+.about-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px 16px; margin-top: 10px; }
+.about-fields .wide { grid-column: 1 / -1; }
+.about-field { display: flex; flex-direction: column; gap: 4px; justify-content: flex-end; }
+.about-label { display: flex; justify-content: space-between; gap: 8px; }
+.about-label .ok-text { flex: none; }
+.about-group { margin-top: 24px; }
+.about .pill { height: 40px; padding: 0 16px; }
+.about-code { width: 100%; box-sizing: border-box; font: 13px/19px Consolas, "Cascadia Mono", monospace; white-space: pre-wrap; tab-size: 2; }
+.about-panel { margin: 4px 0 16px; padding: 14px; border-radius: 12px; background: var(--panel); }
+.about-fold > summary { display: flex; align-items: center; gap: 12px; cursor: pointer; list-style: none; border-radius: 8px; }
+.about-fold > summary:focus-visible { outline: 2px solid var(--agent); outline-offset: 2px; }
+.about-fold[open] > summary > .i { transform: rotate(180deg); }
+.about-lines { margin: 0 0 12px; padding-left: 20px; }
+.about-lines li { margin-top: 8px; }
+.about-ways { margin: 4px 0 0; padding-left: 14px; border-left: 2px solid var(--line); list-style: none; }
+.about-ways li { margin-top: 4px; }
+.about-skill { padding: 5px 10px; border-radius: 8px; background: var(--raise); font-size: 13px; line-height: 18px; overflow-wrap: anywhere; }
+.about-skills { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+.about-entry { padding: 10px 0; border-top: 1px solid var(--line); }
+.about h3 + .about-entry { margin-top: 8px; }
+.about-group > h3 + .about-entry { border-top: 0; }
+button.about-skill { border: 0; color: inherit; cursor: pointer; font-family: inherit; }
+button.about-skill:hover, button.about-skill[aria-expanded="true"] { background: var(--line); }
+.db-line { align-items: flex-start; }
+.db-line > .btn { flex: none; }
+.db-write { margin: 6px 0 12px; }
+.db-write .field { width: 100%; box-sizing: border-box; }
+.db-tools { margin: 4px 0 8px; }
+.db-pick { align-items: flex-start; margin-top: 10px; cursor: pointer; }
+.db-pick input { flex: none; margin-top: 3px; }
+.db-projects { margin-top: 12px; max-height: 340px; overflow-y: auto; }
+.db-undo { position: sticky; bottom: 12px; margin: 16px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--raise); }
+.db-empty { margin: 0 0 12px; }

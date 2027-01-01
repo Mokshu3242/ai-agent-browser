@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8" /><title>Big page</title></head>
+  <body>
+    <h1>Big page</h1>
+    <div id="list"></div>
+    <script>
+      document.querySelector("#list").innerHTML = Array.from(
+        { length: 5000 },
+        (_, i) => `<p>Line ${i} has some words in it. <a href="/item/${i}">Item ${i}</a></p>`,
+      ).join("");
+    </script>
+  </body>
+</html>

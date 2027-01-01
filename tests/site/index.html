@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Corner Bookshop</title>
+    <style>
+      body { font: 16px/1.6 sans-serif; max-width: 720px; margin: 40px auto; }
+      .far { margin-top: 1600px; }
+    </style>
+  </head>
+  <body>
+    <nav aria-label="Main"><a href="/">Home</a> <a href="/form.html">Order</a> <a href="/tricky.html">Tricky page</a> <a href="/big.html">Big page</a></nav>
+    <main>
+      <h1>Corner Bookshop</h1>
+      <p>We sell <b>used</b> books. We are open from 9 to 5.</p>
+      <h2>Prices</h2>
+      <table aria-label="Prices">
+        <tr><th>Kind</th><th>Price</th></tr>
+        <tr><td>Paperback</td><td>$4</td></tr>
+        <tr><td>Hardback</td><td>$9</td></tr>
+      </table>
+      <button id="more" onclick="document.querySelector('#extra').hidden = false">Show more</button>
+      <p id="extra" hidden>We also buy books on Fridays.</p>
+      <button disabled>Sold out</button>
+      <div tabindex="0" onclick="">Open the map</div>
+      <shop-note></shop-note>
+      <p class="far"><a href="https://user:secret@example.com/visit?from=shop">Visit us</a></p>
+    </main>
+    <script>
+      customElements.define("shop-note", class extends HTMLElement {
+        constructor() {
+          super();
+          this.attachShadow({ mode: "open" }).innerHTML =
+            "<p>Free coffee inside.</p><button>Get a cup</button>";
+        }
+      });
+    </script>
+  </body>
+</html>

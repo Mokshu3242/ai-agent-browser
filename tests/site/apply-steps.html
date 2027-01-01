@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Job application practice</title>
+<style>label, fieldset { display: block; margin: 12px 0 } iframe { display: block; border: 1px solid }</style>
+<!-- One job, with ?case= for the ways that an application can go. What is sent ends up in sessionStorage. -->
+<main id="main"></main>
+<script>
+  const kind = new URLSearchParams(location.search).get("case") ?? "steps";
+  const main = document.querySelector("#main");
+  const show = (html) => (main.innerHTML = `<h1>Junior ML Engineer at Acme</h1>${html}`);
+  const send = (data) => {
+    const all = JSON.parse(sessionStorage.sent ?? "[]");
+    all.push(Object.fromEntries([...data].map(([name, value]) => [name, value instanceof File ? `${value.name}:${value.size}` : value])));
+    sessionStorage.sent = JSON.stringify(all);
+  };
+  const thanks = () => show("<p>Thank you for applying. We will be in touch.</p>");
+  const you = `
+    <label>First name * <input name="first" required></label>
+    <label>Last name * <input name="last" required></label>
+    <label>Email * <input name="email" type="email" required></label>
+    <label>Phone <input name="phone" type="tel"></label>
+    <label>Resume/CV * <input name="resume" type="file" accept=".pdf" required></label>`;
+  const own = `<label>What is your favorite sorting algorithm? * <input name="sorting" required></label>`;
+  const form = (inside, button = "Submit application") => `<form id="form" novalidate>${inside}<button id="send">${button}</button></form>`;
+  /** Sends the form when its button is pressed. */
+  const listen = (then = thanks) =>
+    document.querySelector("#form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      send(new FormData(event.target));
+      then();
+    });
+
+  const CASES = {
+    /** Three parts, each with its own Next. */
+    steps() {
+      const parts = [
+        you,
+        `<fieldset><legend>Do you need visa sponsorship, now or later? *</legend>
+           <label><input type="radio" name="visa" value="Yes" required> Yes</label><label><input type="radio" name="visa" value="No"> No</label></fieldset>
+         <fieldset><legend>Do you hold a security clearance? *</legend>
+           <label><input type="radio" name="clearance" value="Yes" required> Yes</label><label><input type="radio" name="clearance" value="No"> No</label></fieldset>
+         ${own}
+         <label>Gender <select name="gender"><option value="">Select...</option><option>Woman</option><option>Man</option></select></label>`,
+        `<label>Anything else? <textarea name="else"></textarea></label>
+         <label><input type="checkbox" name="terms" required> I certify that my answers are true *</label>`,
+      ];
+      show(`<p id="part"></p><form id="form" novalidate>${parts.map((part, i) => `<section ${i ? "hidden" : ""}>${part}</section>`).join("")}<button type="button" id="next">Next</button><button id="send" hidden>Submit</button></form>`);
+      let at = 0;
+      const sections = [...document.querySelectorAll("section")];
+      document.querySelector("#next").addEventListener("click", () => {
+        if ([...sections[at].querySelectorAll("input, select")].some((field) => !field.checkValidity())) return;
+        sections[at].hidden = true;
+        sections[++at].hidden = false;
+        document.querySelector("#next").hidden = at === 2;
+        document.querySelector("#send").hidden = at !== 2;
+      });
+      listen();
+    },
+    /** The button only works once everything is there, and checking that takes a moment. */
+    disabled() {
+      show(form(you + own));
+      const button = document.querySelector("#send");
+      button.disabled = true;
+      const check = () => setTimeout(() => (button.disabled = !document.querySelector("#form").checkValidity()), 1_500);
+      main.addEventListener("input", check);
+      main.addEventListener("change", check);
+      listen();
+    },
+    applied: () => show("<p>You have already applied for this job on December 3.</p><button>Apply</button>"),
+    login() {
+      show(`<h2>Sign in to apply</h2><label>Email <input name="user" type="email"></label><label>Password <input type="password"></label><button type="button" id="in">Sign in</button>`);
+      document.querySelector("#in").addEventListener("click", CASES.plain);
+    },
+    /** Looks like a form for a job, with a name and an e-mail, and isn't one. */
+    account() {
+      show(`<h2>Create an account</h2><label>First name * <input name="first" required></label><label>Last name * <input name="last" required></label>
+        <label>Email * <input name="user" type="email"></label><label>Password * <input type="password"></label><button type="button" id="in">Create account</button>`);
+      document.querySelector("#in").addEventListener("click", CASES.plain);
+    },
+    /** The puzzle comes up after the button. */
+    puzzle() {
+      show(form(you));
+      document.querySelector("#form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const data = new FormData(event.target);
+        main.insertAdjacentHTML("beforeend", '<iframe id="puzzle" src="https://www.google.com/recaptcha/api2/bframe?k=test" width="400" height="580"></iframe>');
+        window.solve = () => { send(data); thanks(); };
+      });
+    },
+    /** A box to tick before the button does anything. */
+    robot() {
+      show(form(`${you}<iframe id="robot" title="reCAPTCHA" src="https://www.google.com/recaptcha/api2/anchor?k=test" width="304" height="78"></iframe><textarea name="g-recaptcha-response" style="display:none"></textarea><p id="wrong" role="alert"></p>`));
+      const token = document.querySelector("[name=g-recaptcha-response]");
+      window.solve = () => (token.value = "solved");
+      document.querySelector("#form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (!token.value) return (document.querySelector("#wrong").textContent = "Please confirm that you are not a robot.");
+        send(new FormData(event.target));
+        thanks();
+      });
+    },
+    closed: () => show("<p>Sorry, this job is no longer accepting applications.</p><a href='/index.html'>See all jobs</a>"),
+    /** The words of the job, and the form only after a button. */
+    button() {
+      show("<p>You will train models.</p><button id='apply'>Apply for this job</button>");
+      document.querySelector("#apply").addEventListener("click", () => setTimeout(CASES.plain, 900));
+    },
+    /** "Apply" here sends what is there. */
+    trap() {
+      show(form(`<label>Email <input name="email" type="email"></label><label>Why do you want this job? <textarea name="why"></textarea></label>`, "Apply"));
+      listen();
+    },
+    /** A button that sounds like the next part, and sends. */
+    review() {
+      show(form(you, "Review and submit"));
+      listen();
+    },
+    /** "Continue" here is the end of it. */
+    onward() {
+      show(form(you, "Continue"));
+      listen();
+    },
+    /** Says thanks from the start, and then isn't happy. */
+    polite() {
+      show(`<p>Thank you for your interest in Acme.</p>${form(you)}<div id="wrong"></div>`);
+      document.querySelector("#form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        document.querySelector("#wrong").innerHTML = '<p role="alert">We could not save your application.</p>';
+      });
+    },
+    /** Only finds out at the end that there is one already. */
+    twice() {
+      show(form(you));
+      listen(() => {
+        delete sessionStorage.sent;
+        main.insertAdjacentHTML("beforeend", '<p role="alert">You have already applied to this job.</p>');
+      });
+    },
+    /** The form of a hiring site, inside the page of the company. */
+    frame: () => show('<p>If you have already applied, there is no need to do it again.</p><iframe src="?case=plain" width="700" height="500"></iframe>'),
+    plain() {
+      show(form(you + own));
+      listen();
+    },
+  };
+  CASES[kind]();
+</script>
+</html>

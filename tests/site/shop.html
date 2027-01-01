@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Shop desk</title>
+    <style>
+      body { font: 16px/1.6 sans-serif; max-width: 640px; margin: 40px auto; }
+      .cover { position: relative; }
+      .cover div { position: absolute; inset: 0; }
+      .far { margin-top: 1600px; }
+    </style>
+  </head>
+  <body>
+    <h1>Shop desk</h1>
+    <p id="said">Nothing yet</p>
+    <button id="hours" onclick="say('Open from 9 to 5')">Show hours</button>
+    <button onclick="say('PAID')">Buy now</button>
+    <button onclick="say('DELETED')">Delete my account</button>
+    <button onclick="say('ICON')">&#9733;</button>
+    <button onclick="window.open('/index.html')">Look inside</button>
+    <button onclick="location.href = 'http://localhost:' + location.port + '/index.html'">Go inside</button>
+    <span class="cover"><button onclick="say('COVERED')">Behind glass</button><div></div></span>
+    <a href="/form.html">Order form</a>
+    <a href="/index.html" target="_blank">Home in a new tab</a>
+    <!-- The field names try to replace what the app reads from the form. -->
+    <form id="contact" action="/index.html" method="post" onsubmit="event.preventDefault(); say('SENT ' + this.elements.who.value)">
+      <p><label>Your name <input name="who" /></label></p>
+      <p><label>Notes <input name="action" value="KEEP" /></label></p>
+      <p><label>Size <select name="getAttribute"><option>Small</option><option>Large</option></select></label></p>
+      <p><label>Password <input type="password" name="secret" /></label></p>
+      <p><label>Card number <input name="card" /></label></p>
+      <button>Send message</button>
+    </form>
+    <div style="position: relative; height: 90px">
+      <input id="combo" aria-label="Find roles" oninput="roles.hidden = false" onblur="roles.hidden = true" />
+      <button style="position: absolute; left: 0; top: 40px" onclick="say('SEARCHED ' + combo.value)">Run search</button>
+      <div id="roles" hidden style="position: absolute; left: 0; top: 24px; width: 200px; height: 60px; background: #eee">Suggestion</div>
+      <button style="position: absolute; left: 260px; top: 40px" onclick="say('BEHIND')">Behind menu</button>
+      <div id="menu" aria-label="Offers" style="position: absolute; left: 240px; top: 24px; width: 200px; height: 60px; background: #eee"></div>
+      <script>
+        addEventListener("keydown", (event) => { if (event.key === "Escape") menu.hidden = true; });
+      </script>
+    </div>
+    <form role="search" action="/index.html"><input type="search" name="q" aria-label="Search books" /><button>Search</button></form>
+    <p class="far">The end</p>
+    <script>
+      function say(text) { document.querySelector("#said").textContent = text; }
+    </script>
+  </body>
+</html>

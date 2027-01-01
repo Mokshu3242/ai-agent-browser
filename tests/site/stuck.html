@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8" /><title>Stuck page</title></head>
+  <body>
+    <h1>Stuck page</h1>
+    <p>This page freezes for a while, soon after it loads.</p>
+    <script>
+      addEventListener("load", () => setTimeout(() => {
+        const end = Date.now() + 4000;
+        while (Date.now() < end);
+      }, 100));
+    </script>
+  </body>
+</html>

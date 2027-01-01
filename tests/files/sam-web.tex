@@ -1,0 +1,56 @@
+\documentclass[letterpaper,11pt]{article}
+\usepackage[empty]{fullpage}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\resumeItem}[1]{\item\small{{#1 \vspace{-2pt}}}}
+\newcommand{\resumeSubheading}[4]{\vspace{-2pt}\item
+  \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+    \textbf{#1} & #2 \\ \textit{\small#3} & \textit{\small #4} \\
+  \end{tabular*}\vspace{-7pt}}
+\newcommand{\resumeProjectHeading}[2]{\item
+  \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+    \small#1 & #2 \\
+  \end{tabular*}\vspace{-7pt}}
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+\begin{document}
+\begin{center}
+  \textbf{\Huge Sam Carter} \\
+  \small 555-010-2233 $|$ \href{mailto:sam.carter@example.com}{sam.carter@example.com} $|$ \href{https://linkedin.com/in/samcarter}{linkedin.com/in/samcarter}
+\end{center}
+\section{Education}
+\resumeSubHeadingListStart
+  \resumeSubheading{Example State University}{Boston, MA}{BS in Computer Science}{Aug. 2021 -- May 2025}
+\resumeSubHeadingListEnd
+\section{Experience}
+\resumeSubHeadingListStart
+  \resumeSubheading{Software Engineering Intern}{June 2024 -- Aug. 2024}{Northwind Labs}{Boston, MA}
+  \resumeItemListStart
+    \resumeItem{Built a React dashboard that 40 support agents use every day to find orders}
+    \resumeItem{Wrote a REST API in Python and Flask that serves 2,000 requests a day}
+    \resumeItem{Cut page load time by 35\% by splitting the JavaScript bundle and caching images}
+  \resumeItemListEnd
+\resumeSubHeadingListEnd
+\section{Projects}
+\resumeSubHeadingListStart
+  \resumeProjectHeading{\textbf{Trail Finder} $|$ \emph{React, TypeScript, Node.js}}{Jan. 2025}
+  \resumeItemListStart
+    \resumeItem{Made a map of 300 hiking trails with search, filters and saved lists}
+    \resumeItem{Added sign in and offline maps, so it works without a signal}
+  \resumeItemListEnd
+  \resumeProjectHeading{\textbf{Recipe Box} $|$ \emph{React, Firebase}}{Oct. 2023}
+  \resumeItemListStart
+    \resumeItem{Built a recipe app with shared shopping lists for 120 students}
+    \resumeItem{Tested it with 15 classmates and fixed the three things they got stuck on}
+  \resumeItemListEnd
+\resumeSubHeadingListEnd
+\section{Technical Skills}
+\begin{itemize}[leftmargin=0.15in, label={}]
+\small{\item{
+\textbf{Languages}{: JavaScript, TypeScript, Python, SQL, Java} \\
+\textbf{Frameworks}{: React, Node.js, Flask} \\
+\textbf{Tools}{: Git, Docker, Figma}
+}}
+\end{itemize}
+\end{document}

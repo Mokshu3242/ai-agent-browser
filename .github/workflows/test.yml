@@ -1,0 +1,45 @@
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  quick:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm run setup
+      - run: npm run lint
+      - run: npm run build
+      - run: npm test
+      - name: Install the app like a user does
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          npm run install-app
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Start-Sleep 15
+          $running = Get-Process "AI Agent Browser" -ErrorAction SilentlyContinue
+          if (-not $running) { Write-Error "The installed app isn't running."; exit 1 }
+          Write-Host "The installed app is running."
+          $running | Stop-Process -Force
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm run setup
+      - run: xvfb-run -a npm run test:pages

@@ -1,0 +1,39 @@
+{
+  "name": "ai-browser",
+  "version": "1.0.0",
+  "description": "A desktop browser with AI agents that run on your own laptop and ask before they act.",
+  "main": "apps/desktop/electron/main.cjs",
+  "scripts": {
+    "setup": "npm ci && npm ci --prefix apps/desktop/renderer",
+    "predev": "node scripts/encrypt-logins.cjs",
+    "dev": "concurrently -k \"npm run dev --prefix apps/desktop/renderer -- --host 127.0.0.1\" \"wait-on http://127.0.0.1:5173 && electron .\"",
+    "build": "npm run build --prefix apps/desktop/renderer",
+    "lint": "npm run lint --prefix apps/desktop/renderer",
+    "test": "node tests/run.cjs",
+    "test:pages": "node tests/run.cjs --pages",
+    "test-site": "node tests/site-server.cjs",
+    "score": "electron tests/score.cjs",
+    "install-app": "npm run build --prefix apps/desktop/renderer && node scripts/install-app.cjs",
+    "pack": "npm run build && node scripts/pack.cjs",
+    "go-back": "node scripts/install-app.cjs --back",
+    "backup": "node scripts/backup.cjs"
+  },
+  "keywords": [
+    "browser",
+    "ai-agents",
+    "electron",
+    "ollama",
+    "local-first"
+  ],
+  "license": "MIT",
+  "type": "commonjs",
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "electron": "^45.8.2",
+    "wait-on": "^9.5.1"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22.12"
+  }
+}

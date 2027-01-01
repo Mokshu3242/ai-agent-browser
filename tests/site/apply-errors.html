@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Job application practice</title>
+<style>label { display: block; margin: 12px 0 } .error { color: #b00 }</style>
+<!-- A form that the server checks. It comes back as a new page with what is wrong.
+     ?case=lost: the server also forgets what was filled in. -->
+<main>
+  <h1>Data Engineer at Acme</h1>
+  <form id="form" novalidate>
+    <label>Full name * <input name="name" required></label>
+    <label>Email * <input name="email" required></label>
+    <label>Phone * <input name="phone" required></label>
+    <label>Resume * <input name="resume" type="file" required></label>
+    <div><label for="code">Employee referral code *</label><input id="code" name="code" required></div>
+    <button>Submit</button>
+  </form>
+</main>
+<script>
+  const form = document.querySelector("#form");
+  const isLost = new URLSearchParams(location.search).get("case") === "lost";
+  // The part of the server.
+  const last = JSON.parse(sessionStorage.last ?? "null");
+  if (last?.code === "SAM-42" && last.resume && last.name) {
+    sessionStorage.sent = JSON.stringify([last]);
+    document.querySelector("main").innerHTML = "<h1>Application received</h1><p>We have received your application.</p>";
+  } else if (last) {
+    for (const [name, value] of Object.entries(last)) if (name !== "resume" && !isLost) form.elements[name].value = value;
+    const wrong = (name, text) => {
+      form.elements[name].setAttribute("aria-invalid", "true");
+      form.elements[name].insertAdjacentHTML("afterend", `<p class="error" role="alert">${text}</p>`);
+    };
+    if (last.code !== "SAM-42") wrong("code", "This code has the form ABC-12.");
+    if (!last.resume) wrong("resume", "A resume is required.");
+    sessionStorage.tries = Number(sessionStorage.tries ?? 0) + 1;
+  }
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const all = [...new FormData(form)].map(([name, value]) => [name, value instanceof File ? value.name : value]);
+    sessionStorage.last = JSON.stringify(Object.fromEntries(all));
+    location.reload();
+  });
+</script>
+</html>

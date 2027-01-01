@@ -1,0 +1,30 @@
+name: Release
+# On the Actions page, pick Release and then "Run workflow". It builds the Windows
+# app and makes a draft release with the version in package.json.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm run setup
+      - run: npm test
+      - run: npm run pack
+      - name: Zip it and make a draft release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = "v$((Get-Content package.json -Raw | ConvertFrom-Json).version)"
+          $zip = "AI-Agent-Browser-$version-windows-x64.zip"
+          Compress-Archive -Path "dist/AI Agent Browser" -DestinationPath $zip
+          "$((Get-FileHash $zip -Algorithm SHA256).Hash.ToLower())  $zip" | Out-File SHA256SUMS.txt -Encoding ascii
+          gh release create "$version" $zip SHA256SUMS.txt --draft --target $env:GITHUB_SHA --title "AI Agent Browser $version" --notes-file docs/release-notes.md
+          if ($LASTEXITCODE -ne 0) { exit 1 }

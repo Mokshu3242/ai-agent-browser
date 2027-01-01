@@ -1,0 +1,57 @@
+\documentclass[letterpaper,11pt]{article}
+\usepackage[empty]{fullpage}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\resumeItem}[1]{\item\small{{#1 \vspace{-2pt}}}}
+\newcommand{\resumeSubheading}[4]{\vspace{-2pt}\item
+  \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+    \textbf{#1} & #2 \\ \textit{\small#3} & \textit{\small #4} \\
+  \end{tabular*}\vspace{-7pt}}
+\newcommand{\resumeProjectHeading}[2]{\item
+  \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+    \small#1 & #2 \\
+  \end{tabular*}\vspace{-7pt}}
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+\begin{document}
+\begin{center}
+  \textbf{\Huge Sam Carter} \\
+  \small 555-010-2233 $|$ \href{mailto:sam.carter@example.com}{sam.carter@example.com} $|$ \href{https://linkedin.com/in/samcarter}{linkedin.com/in/samcarter}
+\end{center}
+\section{Education}
+\resumeSubHeadingListStart
+  \resumeSubheading{Example State University}{Boston, MA}{BS in Computer Science}{Aug. 2021 -- May 2025}
+\resumeSubHeadingListEnd
+\section{Experience}
+\resumeSubHeadingListStart
+  \resumeSubheading{Software Engineering Intern}{June 2024 -- Aug. 2024}{Northwind Labs}{Boston, MA}
+  \resumeItemListStart
+    \resumeItem{Wrote a Python service on AWS that sorts 2,000 support tickets a day by topic with a small language model}
+    \resumeItem{Built a React dashboard that 40 support agents use every day to find orders}
+    \resumeItem{Tested three models on 500 labeled tickets and shipped the one with 91\% accuracy}
+  \resumeItemListEnd
+\resumeSubHeadingListEnd
+\section{Projects}
+\resumeSubHeadingListStart
+  \resumeProjectHeading{\textbf{Paper Search} $|$ \emph{Python, PyTorch, FastAPI}}{Mar. 2025}
+  \resumeItemListStart
+    \resumeItem{Built semantic search over 12,000 research papers with PyTorch embeddings and a vector index}
+    \resumeItem{Served the model with FastAPI and Docker on AWS, with answers in under 200 ms}
+    \resumeItem{Measured the search on 150 questions and raised recall from 0.62 to 0.81}
+  \resumeItemListEnd
+  \resumeProjectHeading{\textbf{Leaf Doctor} $|$ \emph{Python, TensorFlow}}{Nov. 2024}
+  \resumeItemListStart
+    \resumeItem{Trained an image model that finds 8 plant diseases from phone photos}
+    \resumeItem{Labeled 3,000 pictures with two classmates}
+  \resumeItemListEnd
+\resumeSubHeadingListEnd
+\section{Technical Skills}
+\begin{itemize}[leftmargin=0.15in, label={}]
+\small{\item{
+\textbf{Languages}{: Python, SQL, C++, Bash} \\
+\textbf{Frameworks}{: PyTorch, TensorFlow, FastAPI, scikit-learn} \\
+\textbf{Tools}{: Docker, AWS, Git, Linux}
+}}
+\end{itemize}
+\end{document}

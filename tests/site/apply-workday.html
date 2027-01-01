@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Practice: a form in five parts</title>
+<style>
+  [data-automation-id^="formField"] { margin: 14px 0 } [role=listbox] { position: absolute; top: 60px; left: 420px; background: #fff; border: 1px solid; margin: 0; padding: 4px; list-style: none }
+  .visuallyHidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0) } abbr { text-decoration: none }
+</style>
+<!-- Built the way the biggest hiring site builds its forms: buttons that open lists,
+     dates in two small fields, and parts that only go on when everything is there. -->
+<header><button type="button">Careers</button></header>
+<main id="page"></main>
+<script>
+  const data = { parts: 0, blocks: 1 };
+  const page = document.querySelector("#page");
+  const field = (id, label, inside, required = true) =>
+    `<div data-automation-id="formField-${id}"><label for="${id}"><span>${label}${required ? '<abbr title="required">*</abbr>' : ""}</span></label><div><div>${inside}</div></div></div>`;
+  const input = (id, label, required = true) => field(id, label, `<input type="text" id="${id}" name="${id}" aria-required="${required}" value="${data[id] ?? ""}">`, required);
+  const list = (id, label, options, required = true) =>
+    field(id, label, `<button type="button" aria-haspopup="listbox" id="${id}" name="${id}" value="" aria-label="${label} Select One${required ? " Required" : ""}" data-options="${options.join("|")}" data-required="${required}">Select One</button>`, required);
+  const radio = (id, label) =>
+    `<div data-automation-id="formField-${id}"><fieldset aria-required="true"><legend><div><span>${label}</span><abbr title="required">*</abbr></div></legend><div>${["Yes", "No"].map((name) => `<div><input type="radio" name="${id}" id="${id}-${name}" value="${name}"><label for="${id}-${name}">${name}</label></div>`).join("")}</div></fieldset></div>`;
+  const date = (id, label) =>
+    `<div data-automation-id="formField-${id}"><fieldset><legend><span>${label}</span><abbr title="required">*</abbr></legend><div data-automation-id="dateInputWrapper" role="group">
+      <div data-automation-id="dateSectionMonth"><input role="spinbutton" type="text" inputmode="numeric" id="${id}-month" aria-label="Month" aria-valuemin="1" aria-valuemax="12" data-automation-id="dateSectionMonth-input" placeholder="MM"></div>/
+      <div data-automation-id="dateSectionYear"><input role="spinbutton" type="text" inputmode="numeric" id="${id}-year" aria-label="Year" aria-valuemin="1" aria-valuemax="9999" data-automation-id="dateSectionYear-input" placeholder="YYYY"></div></div></fieldset></div>`;
+  const job = (n) => `<div role="group" aria-labelledby="work-${n}"><h4 id="work-${n}">Work Experience ${n}</h4>${input(`title-${n}`, "Job Title")}${input(`company-${n}`, "Company")}${date(`from-${n}`, "From")}${date(`to-${n}`, "To")}</div>`;
+
+  const PARTS = [
+    ["My Information", () => list("source", "How Did You Hear About Us?", ["Company Website", "Job Board", "Employee Referral"]) +
+      list("country", "Country", ["Canada", "Mexico", "United States of America"]) + input("firstName", "First Name") + input("lastName", "Last Name") +
+      input("email", "Email Address") + list("phoneType", "Phone Device Type", ["Home", "Mobile"]) + input("phone", "Phone Number") + radio("before", "Have you worked for Acme before?")],
+    ["My Experience", () => `<h3>Work Experience</h3><div id="blocks">${job(1)}</div><button type="button" data-automation-id="add-button" id="another">Add Another</button>
+      <h3>Resume/CV</h3><div data-automation-id="formField-resume" role="group" aria-labelledby="cv"><label id="cv">Upload a file (5MB max)<abbr title="required">*</abbr></label>
+      <div data-automation-id="file-upload-drop-zone"><p>Drop files here</p><button type="button" data-automation-id="select-files">Select files</button><input type="file" data-automation-id="file-upload-input-ref" style="display:none"></div><div id="files"></div></div>`],
+    ["Application Questions", () => list("allowed", "Are you legally authorized to work in the United States?", ["Yes", "No"]) + list("sponsor", "Will you now or in the future require sponsorship for a visa?", ["Yes", "No"]) +
+      list("shift", "Which team would you like to join?", ["Search", "Speech", "Vision"])],
+    ["Voluntary Disclosures", () => list("gender", "Gender", ["Female", "Male", "I choose not to say"], false) + list("veteran", "Veteran Status", ["I am a veteran", "I am not a veteran"], false) +
+      `<div data-automation-id="formField-terms"><div><input type="checkbox" id="terms" name="terms" aria-required="true"><label for="terms">I accept the terms and conditions<abbr title="required">*</abbr></label></div></div>`],
+    ["Review", () => `<dl>${Object.entries(data).map(([key, value]) => `<dt>${key}</dt><dd>${value}</dd>`).join("")}</dl>`],
+  ];
+
+  function draw() {
+    const [name, inside] = PARTS[data.parts];
+    const isLast = data.parts === PARTS.length - 1;
+    page.innerHTML = `<h1>Machine Learning Engineer</h1><h2>${name}</h2><div id="wrong"></div>${inside()}
+      <div data-automation-id="pageFooter"><button type="button" id="back">Back</button><button type="button" id="on" data-automation-id="pageFooterNextButton">${isLast ? "Submit" : "Save and Continue"}</button></div>`;
+  }
+
+  /** Reads this part. Returns the names of what is missing. */
+  function keep() {
+    const missing = [];
+    for (const item of page.querySelectorAll("input, button[aria-haspopup]")) {
+      if (item.type === "radio" || item.type === "file") continue;
+      const value = item.type === "checkbox" ? (item.checked ? "yes" : "") : item.value;
+      const isNeeded = item.getAttribute("aria-required") === "true" || item.dataset.required === "true" || item.getAttribute("role") === "spinbutton";
+      if (isNeeded && !value) missing.push(item);
+      if (item.id) data[item.id] = value;
+    }
+    if (data.parts === 0) {
+      const on = page.querySelector("[name=before]:checked");
+      if (on) data.before = on.value;
+      else missing.push(page.querySelector("[name=before]"));
+    }
+    if (data.parts === 1) {
+      data.blocks = page.querySelectorAll("#blocks > div").length;
+      if (!data.resume) missing.push(page.querySelector("[type=file]"));
+    }
+    for (const item of page.querySelectorAll("[aria-invalid]")) item.removeAttribute("aria-invalid");
+    for (const item of missing) item.setAttribute("aria-invalid", "true");
+    page.querySelector("#wrong").innerHTML = missing.length > 0 ? `<div role="alert">Errors Found: ${missing.length}</div>` : "";
+    return missing;
+  }
+
+  function open(button) {
+    document.querySelector("[role=listbox]")?.remove();
+    const box = document.createElement("ul");
+    box.setAttribute("role", "listbox");
+    box.innerHTML = ["Select One", ...button.dataset.options.split("|")].map((name, i) => `<li role="option" ${i ? "" : 'aria-disabled="true"'}><div>${name}</div></li>`).join("");
+    box.addEventListener("click", (event) => {
+      const name = event.target.closest("li").textContent;
+      Object.assign(button, { value: name, textContent: name });
+      button.setAttribute("aria-label", `${button.name} ${name}`);
+      box.remove();
+    });
+    // It opens a moment later, at the end of the page.
+    setTimeout(() => document.body.append(box), 200);
+  }
+
+  page.addEventListener("click", ({ target }) => {
+    if (target.matches("[aria-haspopup]")) open(target);
+    if (target.id === "another") page.querySelector("#blocks").insertAdjacentHTML("beforeend", job(page.querySelectorAll("#blocks > div").length + 1));
+    if (target.id !== "on") return;
+    if (data.parts === PARTS.length - 1) {
+      sessionStorage.sent = JSON.stringify([...JSON.parse(sessionStorage.sent ?? "[]"), data]);
+      page.innerHTML = "<h2>Congratulations!</h2><p>Your application has been submitted.</p>";
+    } else if (keep().length === 0) {
+      data.parts++;
+      setTimeout(draw, 700);
+    }
+  });
+  page.addEventListener("change", ({ target }) => {
+    if (target.type !== "file" || !target.files[0]) return;
+    data.resume = target.files[0].name;
+    // The page takes the file away from the field and shows its name.
+    page.querySelector("#files").innerHTML = `<div data-automation-id="file-upload-item-name">${data.resume}</div>`;
+    target.value = "";
+  });
+  // Dates only listen to the keyboard, and a single figure gets a zero.
+  page.addEventListener("focusout", ({ target }) => {
+    if (target.getAttribute("role") !== "spinbutton" || !target.value) return;
+    const isMonth = target.id.endsWith("month");
+    const number = Number(target.value);
+    target.value = Number.isInteger(number) && number >= 1 && (!isMonth || number <= 12) ? String(number).padStart(isMonth ? 2 : 4, "0") : "";
+  });
+  draw();
+</script>
+</html>
